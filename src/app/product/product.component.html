@@ -1,0 +1,146 @@
+<div class="container-fluid p-4">
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Product Management</h2>
+    <button class="btn btn-primary" (click)="openAddModal()">Add Product</button>
+  </div>
+
+  <!-- Products Table -->
+  <div class="card">
+    <div class="card-body">
+      <table class="table table-striped">
+        <thead>
+          <tr>
+            <th (click)="sortTable('productCode')" style="cursor: pointer;">Product Code</th>
+            <th (click)="sortTable('productName')" style="cursor: pointer;">Product Name</th>
+            <th (click)="sortTable('productPrice')" style="cursor: pointer;">Price</th>
+            <th (click)="sortTable('productStatus')" style="cursor: pointer;">Status</th>
+            <th>Actions</th>g
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let product of paginatedProducts">
+            <td>{{ product.productCode }}</td>
+            <td>{{ product.productName }}</td>
+            <td>{{ product.productPrice }}</td>
+            <td>
+              <span class="badge" 
+                    [ngClass]="{'bg-success': product.productStatus === 'Active', 
+                               'bg-danger': product.productStatus === 'Inactive'}">
+                {{ product.productStatus }}
+              </span>
+            </td>
+            <td>
+              <button class="btn btn-sm btn-primary me-2" (click)="openEditModal(product)">Edit</button>
+              <button class="btn btn-sm btn-danger" (click)="deleteProduct(product)">Delete</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Simple Pagination -->
+      <div class="d-flex justify-content-center mt-4">
+        <button class="btn btn-outline-primary me-2" (click)="prevPage()" [disabled]="currentPage === 1">
+          Previous
+        </button>
+        
+        <button class="btn me-1" 
+                *ngFor="let page of [1,2,3]" 
+                [ngClass]="currentPage === page ? 'btn-primary' : 'btn-outline-primary'"
+                (click)="goToPage(page)">
+          {{ page }}
+        </button>
+        
+        <button class="btn btn-outline-primary ms-2" (click)="nextPage()" [disabled]="currentPage === 3">
+          Next
+        </button>
+      </div>
+      
+      <div class="text-center mt-2">
+        <small>Page {{ currentPage }} | Showing {{ paginatedProducts.length }} of {{ products.length }} products</small>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="productModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form [formGroup]="productForm" (ngSubmit)="saveProduct()">
+        <div class="modal-header">
+          <h5 class="modal-title">{{ isEdit ? 'Edit Product' : 'Add Product' }}</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label">Product Code *</label>
+            <input type="text" 
+                   class="form-control" 
+                   formControlName="productCode"
+                   [class.is-invalid]="isFieldInvalid('productCode')"
+                   [readonly]="isEdit">
+            <div class="invalid-feedback" *ngIf="isFieldInvalid('productCode')">
+              {{ getFieldError('productCode') }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Product Name *</label>
+            <input type="text" 
+                   class="form-control" 
+                   formControlName="productName"
+                   [class.is-invalid]="isFieldInvalid('productName')">
+            <div class="invalid-feedback" *ngIf="isFieldInvalid('productName')">
+              {{ getFieldError('productName') }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Product Price *</label>
+            <input type="number" 
+                   class="form-control" 
+                   formControlName="productPrice"
+                   [class.is-invalid]="isFieldInvalid('productPrice')"
+                   min="1">
+            <div class="invalid-feedback" *ngIf="isFieldInvalid('productPrice')">
+              {{ getFieldError('productPrice') }}
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Status *</label>
+            <div class="mt-2">
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" 
+                       type="radio" 
+                       name="status" 
+                       id="active" 
+                       (change)="setStatus('Active')"
+                       [checked]="productForm.get('productStatus')?.value === 'Active'">
+                <label class="form-check-label" for="active">Active</label>
+              </div>
+              <div class="form-check form-check-inline">
+                <input class="form-check-input" 
+                       type="radio" 
+                       name="status" 
+                       id="inactive" 
+                       (change)="setStatus('Inactive')"
+                       [checked]="productForm.get('productStatus')?.value === 'Inactive'">
+                <label class="form-check-label" for="inactive">Inactive</label>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary" [disabled]="productForm.invalid">
+            {{ isEdit ? 'Update' : 'Add' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
